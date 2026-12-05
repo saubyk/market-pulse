@@ -13,11 +13,22 @@ export const WINDOW_HOURS = 72;
 // can't crowd the others out and the prompt stays a few thousand tokens.
 export const PER_SOURCE = 5;
 export const MAX_ITEMS = 16;
+// Bitcoin-topic sources (issue #10) are picked separately, so prolific
+// crypto-trade feeds can't crowd out the general ones and vice versa:
+// only items that mention bitcoin, at most this many per outlet and in all.
+export const TOPICS = ["bitcoin"];
+export const BITCOIN_PER_SOURCE = 3;
+export const BITCOIN_MAX = 6;
+const BITCOIN_RE = /\bbitcoin\b|\bbtc\b/i;
+// A source's own "windowHours" may not exceed this (30 days).
+export const MAX_WINDOW_HOURS = 720;
 // Summaries are cut to this many characters (at a word boundary).
 export const SUMMARY_CHARS = 400;
 
 // news-sources.json: { "sources": [{ "name": "...", "feed": "https://..." }] }.
-// Throws on anything malformed, so a typo fails the step loudly rather
+// Two optional fields per source: "topic" ("bitcoin" — the outlet informs
+// the bitcoin read only) and "windowHours" (its own look-back, for an
+// outlet that publishes weekly). Throws on anything malformed, so a typo fails the step loudly rather
 // than silently dropping an outlet.
 export function parseSources(json) {
   const fail = (msg) => {
@@ -30,7 +41,17 @@ export function parseSources(json) {
     if (typeof s.feed !== "string" || !isHttpUrl(s.feed)) fail(`"${s.name}" needs an http(s) "feed" URL`);
     if (names.has(s.name)) fail(`duplicate source name "${s.name}"`);
     names.add(s.name);
-    return { name: s.name.trim(), feed: s.feed };
+    const source = { name: s.name.trim(), feed: s.feed };
+    if (s.topic != null) {
+      if (!TOPICS.includes(s.topic)) fail(`"${s.name}" has unknown "topic" ${JSON.stringify(s.topic)} (allowed: ${TOPICS.join(", ")})`);
+      source.topic = s.topic;
+    }
+    if (s.windowHours != null) {
+      if (typeof s.windowHours !== "number" || !(s.windowHours > 0) || s.windowHours > MAX_WINDOW_HOURS)
+        fail(`"${s.name}" needs "windowHours" between 1 and ${MAX_WINDOW_HOURS}`);
+      source.windowHours = s.windowHours;
+    }
+    return source;
   });
 }
 
@@ -67,16 +88,33 @@ export function parseFeed(xml, source) {
 // The headlines to give the model: items published in the WINDOW_HOURS
 // before `now` (a little future skew is tolerated, undated items are
 // dropped), one per link, newest first, at most PER_SOURCE per outlet
-// and MAX_ITEMS overall.
+// and MAX_ITEMS overall. `opts.sources` is the parsed source list; with
+// it, a source's own windowHours applies to its items, and items from
+// "topic": "bitcoin" sources are picked separately — only those naming
+// bitcoin in the title or summary, at most BITCOIN_PER_SOURCE per outlet
+// and BITCOIN_MAX in all — and come after the general ones, each carrying
+// `topic: "bitcoin"`.
 export function selectHeadlines(items, now, opts = {}) {
-  const windowMs = (opts.windowHours ?? WINDOW_HOURS) * 3_600_000;
-  const perSource = opts.perSource ?? PER_SOURCE;
-  const max = opts.max ?? MAX_ITEMS;
+  const bySource = new Map((opts.sources ?? []).map((s) => [s.name, s]));
+  const topicOf = (it) => bySource.get(it.source)?.topic ?? null;
+  const windowMs = (it) => (bySource.get(it.source)?.windowHours ?? opts.windowHours ?? WINDOW_HOURS) * 3_600_000;
+  const general = pick(items.filter((it) => !topicOf(it)), now, windowMs, opts.perSource ?? PER_SOURCE, opts.max ?? MAX_ITEMS);
+  const bitcoin = pick(
+    items.filter((it) => topicOf(it) === "bitcoin" && BITCOIN_RE.test(`${it.title} ${it.summary ?? ""}`)),
+    now,
+    windowMs,
+    opts.bitcoinPerSource ?? BITCOIN_PER_SOURCE,
+    opts.bitcoinMax ?? BITCOIN_MAX,
+  ).map((it) => ({ ...it, topic: "bitcoin" }));
+  return [...general, ...bitcoin];
+}
+
+function pick(items, now, windowMs, perSource, max) {
   const seen = new Set();
   const counts = new Map();
   const out = [];
   const recent = items
-    .filter((it) => it.published != null && it.published > now - windowMs && it.published <= now + 3_600_000)
+    .filter((it) => it.published != null && it.published > now - windowMs(it) && it.published <= now + 3_600_000)
     .sort((a, b) => b.published - a.published);
   for (const it of recent) {
     const key = it.link || `${it.source}|${it.title}`;

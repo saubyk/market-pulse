@@ -3,6 +3,9 @@
     { "name": "Drop Site News", "feed": "https://www.dropsitenews.com/feed" },
     { "name": "The Electronic Intifada", "feed": "https://electronicintifada.net/rss.xml" },
     { "name": "The Grayzone", "feed": "https://thegrayzone.com/feed/" },
-    { "name": "MintPress News", "feed": "https://www.mintpressnews.com/feed/" }
+    { "name": "MintPress News", "feed": "https://www.mintpressnews.com/feed/" },
+    { "name": "CoinDesk", "feed": "https://www.coindesk.com/arc/outboundfeeds/rss/", "topic": "bitcoin" },
+    { "name": "The Rage", "feed": "https://www.therage.co/feed", "topic": "bitcoin", "windowHours": 168 },
+    { "name": "Protos", "feed": "https://protos.com/feed/", "topic": "bitcoin" }
   ]
 }

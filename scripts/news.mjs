@@ -92,7 +92,7 @@ async function main() {
     }
   });
 
-  const items = selectHeadlines(all, now);
+  const items = selectHeadlines(all, now, { sources });
   const pack = { fetchedAt: now, sources: sources.map((s) => s.name), failed, items };
   console.log(`news: ${items.length} headlines selected from ${sources.length - failed.length}/${sources.length} feeds`);
 
