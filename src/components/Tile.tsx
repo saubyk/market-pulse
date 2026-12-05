@@ -2,6 +2,7 @@ import { COLORS, FONTS } from "../lib/theme";
 import { fmtNum, fmtChg, fmtPct, fmtTime } from "../lib/format";
 import { Sparkline } from "./Sparkline";
 import { LiveDot } from "./LiveDot";
+import type { ReactNode } from "react";
 import type { TradingSession } from "../lib/fetchers";
 
 export type TileState = {
@@ -26,6 +27,12 @@ type Props = {
   closeTag?: string | null;
   state: TileState;
   index: number;
+  // Expand-in-place chart (SPEC §5.9). `onToggle` makes the tile's own
+  // content one big button; `open` spans the tile across its row and
+  // renders `children` (the chart panel) underneath.
+  open?: boolean;
+  onToggle?: () => void;
+  children?: ReactNode;
 };
 
 export function Tile({
@@ -39,6 +46,9 @@ export function Tile({
   closeTag,
   state,
   index,
+  open = false,
+  onToggle,
+  children,
 }: Props) {
   const { loading, error, price, previousClose, history, lastUpdate } = state;
 
@@ -60,7 +70,7 @@ export function Tile({
 
   return (
     <div
-      className="tile"
+      className={open ? "tile tile-open" : "tile"}
       style={{
         border: `1px solid ${COLORS.border}`,
         background: COLORS.panel,
@@ -68,111 +78,138 @@ export function Tile({
         borderRadius: 6,
         display: "flex",
         flexDirection: "column",
-        gap: 4,
         opacity: 0,
         animation: "fadeUp 0.6s ease-out forwards",
         animationDelay: `${index * 0.08}s`,
       }}
     >
-      {/* top row: ticker + freshness/updated */}
+      {/* The tile's own content is the expand/collapse control: a div with
+           button semantics, since a <button> can't hold this layout. The
+           chart below it is outside, so using the chart never closes it. */}
       <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "2px 10px",
-          fontSize: 11,
-          letterSpacing: "0.12em",
-        }}
+        className={onToggle ? "tile-head tile-head-toggle" : "tile-head"}
+        role={onToggle ? "button" : undefined}
+        tabIndex={onToggle ? 0 : undefined}
+        aria-expanded={onToggle ? open : undefined}
+        aria-label={onToggle ? `${name}: ${open ? "hide" : "show"} price chart` : undefined}
+        onClick={onToggle}
+        onKeyDown={
+          onToggle
+            ? (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onToggle();
+                }
+              }
+            : undefined
+        }
       >
-        <div style={{ color: COLORS.textDim }}>
-          <span style={{ color: COLORS.text }}>{ticker}</span>
-          <span style={{ color: COLORS.faint, margin: "0 8px" }}>·</span>
-          <span>{name}</span>
-        </div>
+        {/* top row: ticker + freshness/updated */}
         <div
           style={{
-            color: live ? COLORS.accentText : COLORS.muted,
-            fontSize: 10,
-            letterSpacing: "0.18em",
-          }}
-        >
-          {live ? (
-            <>
-              <LiveDot />
-              LIVE
-            </>
-          ) : (
-            (closeTag ?? "DLY 15m")
-          )}
-          {lastUpdate ? (
-            <span style={{ color: COLORS.muted }}>
-              {" · UPD "}
-              {fmtTime(lastUpdate)}
-            </span>
-          ) : null}
-        </div>
-      </div>
-
-      {/* sublabel */}
-      <div
-        style={{
-          fontFamily: FONTS.display,
-          fontStyle: "italic",
-          fontSize: 13,
-          lineHeight: 1.25,
-          color: COLORS.textDim,
-        }}
-      >
-        {sublabel}
-      </div>
-
-      {/* price */}
-      <div
-        style={{
-          fontSize: 30,
-          fontWeight: 300,
-          letterSpacing: "-0.01em",
-          color: error ? COLORS.down : COLORS.text,
-          lineHeight: 1.05,
-          minHeight: 32,
-        }}
-      >
-        {error ? "fetch failed" : loading || priceStr == null ? "…" : priceStr}
-      </div>
-
-      {/* change + sparkline */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          marginTop: "auto",
-        }}
-      >
-        <div
-          style={{
-            color: changeColor,
-            fontSize: 13,
             display: "flex",
+            justifyContent: "space-between",
             alignItems: "center",
-            gap: 8,
-            visibility: hasChange ? "visible" : "hidden",
+            flexWrap: "wrap",
+            gap: "2px 10px",
+            fontSize: 11,
+            letterSpacing: "0.12em",
           }}
         >
-          <span>{arrow}</span>
-          <span>{fmtChg(change, changeDecimals)}</span>
-          <span style={{ color: COLORS.textDim }}>{fmtPct(changePct)}</span>
+          <div style={{ color: COLORS.textDim }}>
+            <span style={{ color: COLORS.text }}>{ticker}</span>
+            <span style={{ color: COLORS.faint, margin: "0 8px" }}>·</span>
+            <span>{name}</span>
+          </div>
+          <div
+            style={{
+              color: live ? COLORS.accentText : COLORS.muted,
+              fontSize: 10,
+              letterSpacing: "0.18em",
+            }}
+          >
+            {live ? (
+              <>
+                <LiveDot />
+                LIVE
+              </>
+            ) : (
+              (closeTag ?? "DLY 15m")
+            )}
+            {lastUpdate ? (
+              <span style={{ color: COLORS.muted }}>
+                {" · UPD "}
+                {fmtTime(lastUpdate)}
+              </span>
+            ) : null}
+            {onToggle ? (
+              <span className="tile-chevron" aria-hidden="true">
+                {open ? "▴" : "▾"}
+              </span>
+            ) : null}
+          </div>
         </div>
-        <div>
-          {history && history.length >= 2 ? (
-            <Sparkline data={history} color={changeColor} />
-          ) : (
-            <div style={{ width: 140, height: 26 }} />
-          )}
+
+        {/* sublabel */}
+        <div
+          style={{
+            fontFamily: FONTS.display,
+            fontStyle: "italic",
+            fontSize: 13,
+            lineHeight: 1.25,
+            color: COLORS.textDim,
+          }}
+        >
+          {sublabel}
+        </div>
+
+        {/* price */}
+        <div
+          style={{
+            fontSize: 30,
+            fontWeight: 300,
+            letterSpacing: "-0.01em",
+            color: error ? COLORS.down : COLORS.text,
+            lineHeight: 1.05,
+            minHeight: 32,
+          }}
+        >
+          {error ? "fetch failed" : loading || priceStr == null ? "…" : priceStr}
+        </div>
+
+        {/* change + sparkline */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            marginTop: "auto",
+          }}
+        >
+          <div
+            style={{
+              color: changeColor,
+              fontSize: 13,
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              visibility: hasChange ? "visible" : "hidden",
+            }}
+          >
+            <span>{arrow}</span>
+            <span>{fmtChg(change, changeDecimals)}</span>
+            <span style={{ color: COLORS.textDim }}>{fmtPct(changePct)}</span>
+          </div>
+          <div>
+            {history && history.length >= 2 ? (
+              <Sparkline data={history} color={changeColor} />
+            ) : (
+              <div style={{ width: 140, height: 26 }} />
+            )}
+          </div>
         </div>
       </div>
+      {open ? children : null}
     </div>
   );
 }

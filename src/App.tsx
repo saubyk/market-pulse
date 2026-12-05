@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { COLORS, FONTS } from "./lib/theme";
 import { fmtClock, fmtCloseTag, fmtDate, fmtNum, fmtTime } from "./lib/format";
 import { Tile, type TileState } from "./components/Tile";
+import { ChartPanel } from "./components/ChartPanel";
+import type { ChartKey } from "./lib/chart";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { CurrencyPicker } from "./components/CurrencyPicker";
 import { Commentary } from "./components/Commentary";
@@ -200,6 +202,19 @@ export default function App() {
 
   const [now, setNow] = useState(() => new Date());
 
+  // The one tile expanded into its chart (SPEC §5.9), or none. Not
+  // persisted: the dashboard always loads compact.
+  const [openChart, setOpenChart] = useState<ChartKey | null>(null);
+
+  useEffect(() => {
+    if (openChart == null) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpenChart(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openChart]);
+
   useYahooPoll("copper", setCopper, 0);
   useYahooPoll("brent", setBrent, 1);
   useYahooPoll("tnx", setTnx, 2);
@@ -284,6 +299,29 @@ export default function App() {
       previousClose:
         t.previousClose == null ? undefined : t.previousClose * rate,
       history: t.history?.map((v) => v * rate),
+    };
+  }
+
+  // Props that make a tile expandable. The chart is always in USD — a
+  // year of history at today's FX rate would show prices that never
+  // existed — so the dollar-priced tiles say so while converted.
+  function chart(
+    key: ChartKey,
+    opts: { prefix?: string; decimals?: number; yieldLike?: boolean } = {},
+  ) {
+    const open = openChart === key;
+    return {
+      open,
+      onToggle: () => setOpenChart(open ? null : key),
+      children: (
+        <ChartPanel
+          chartKey={key}
+          prefix={opts.prefix ?? ""}
+          decimals={opts.decimals ?? 2}
+          yieldLike={opts.yieldLike}
+          note={opts.prefix && shown !== "USD" ? "Chart in USD" : null}
+        />
+      ),
     };
   }
 
@@ -413,6 +451,7 @@ export default function App() {
             changeDecimals={0}
             live
             state={inCurrency(btc)}
+            {...chart("btc", { prefix: "$", decimals: 0 })}
           />
           <Tile
             index={1}
@@ -421,6 +460,7 @@ export default function App() {
             sublabel={`Gold futures, ${sym}/oz`}
             pricePrefix={sym}
             state={inCurrency(gold)}
+            {...chart("gold", { prefix: "$" })}
           />
         </Section>
 
@@ -434,6 +474,7 @@ export default function App() {
             priceDecimals={3}
             changeDecimals={3}
             state={inCurrency(copper)}
+            {...chart("copper", { prefix: "$", decimals: 3 })}
           />
           <Tile
             index={3}
@@ -442,6 +483,7 @@ export default function App() {
             sublabel={`North Sea benchmark, ${sym}/bbl`}
             pricePrefix={sym}
             state={inCurrency(brent)}
+            {...chart("brent", { prefix: "$" })}
           />
         </Section>
 
@@ -455,6 +497,7 @@ export default function App() {
             changeDecimals={3}
             closeTag={fmtCloseTag(tnx.session, now.getTime())}
             state={tnx}
+            {...chart("tnx", { decimals: 3, yieldLike: true })}
           />
           <Tile
             index={5}
@@ -465,6 +508,7 @@ export default function App() {
             changeDecimals={3}
             closeTag={fmtCloseTag(tyx.session, now.getTime())}
             state={tyx}
+            {...chart("tyx", { decimals: 3, yieldLike: true })}
           />
         </Section>
 
@@ -475,6 +519,7 @@ export default function App() {
             name="USD/JPY"
             sublabel="Yen per US dollar"
             state={jpy}
+            {...chart("jpy")}
           />
           <Tile
             index={7}
@@ -482,6 +527,7 @@ export default function App() {
             name="DOLLAR INDEX"
             sublabel="ICE US Dollar Index (DXY)"
             state={dxy}
+            {...chart("dxy")}
           />
         </Section>
 

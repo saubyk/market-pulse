@@ -45,6 +45,14 @@ The rate comes from Yahoo (`CAD=X` / `INR=X`) on the same 5-minute poll and thro
 
 Because that FX quote is *itself* 15-minute delayed, the footer names the rate actually applied (`FX USD/CAD 1.3764 · UPD 14:32:08`) — Bitcoin's spot price is live, but its converted value is only as fresh as the rate. If the rate hasn't arrived yet, or can't be fetched at all, the tiles show honest USD with a `$` prefix and the footer says so rather than displaying a number the app can't back up. The choice persists in `localStorage` under `mp-currency`.
 
+## Price charts
+
+Click any tile and it opens in place into a full-width price chart, with a `1D · 1W · 1M · 3M · 1Y` switch (it opens on `1M` and remembers the last range you picked). The chart is a single line with a price axis and date labels; move the pointer or a finger across it to read the price at any point, and the header shows the move over the range — in basis points for the two yields. One tile is open at a time; click it again or press Escape to close it.
+
+Charts are fetched only while a tile is open, so the default dashboard makes the same requests it always did. The seven Yahoo tiles use the same endpoint and proxy rotation as their prices, so the chart is 15-minute delayed too. Bitcoin's chart comes from Coinbase's exchange candles — the same exchange as its live price, because prices differ between venues — while its sparkline stays on CoinGecko. Points are spaced evenly rather than by clock time, so overnight and weekend closures leave no flat gaps.
+
+Charts are always in USD, whatever the currency picker says: converting a year of history at today's rate would show prices that never existed. The four dollar-priced tiles say `CHART IN USD` while another currency is selected. There are no candlesticks, indicators or comparisons — see SPEC §5.9 and §11.
+
 ## Today's read
 
 Under the header sits a one-line `TODAY'S READ — <headline> READ ▾` row. Click it and you get three or four short paragraphs of opinion (300 words at most), written in the first person from a standing view (fiscal dominance, a slowly eroding dollar, energy as the accelerant — see below): the day's call, whether yesterday's held, the relevant geopolitical news woven in with the cited headlines linked beneath, and what the note would own and what would prove it wrong; a strip of week / month / year-to-date moves for the eight tiles, and an `AI-generated … not investment advice` footer. It's collapsed by default so the dashboard still fits one screen; the choice persists in `localStorage` under `mp-commentary-open`. Notes are written per trading session, so on a weekend, a holiday, or a weekday before that day's note has landed, the row is labelled `LAST READ · SEP 4` rather than calling Friday's read today's.

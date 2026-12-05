@@ -16,7 +16,7 @@ A minimal, browser-only dashboard that displays financial instruments side-by-si
 - A daily snapshot log of every instrument's close, kept in the repo (§3.6), and a daily LLM-written note generated from it in CI (§3.8) and shown in the dashboard (§5.7) — context for a lay reader, produced without any key or call from the browser.
 
 ### Non-Goals
-- Historical charting beyond a small sparkline.
+- Historical charting beyond a small sparkline and the single-instrument range chart a tile expands into (§5.9).
 - User accounts, watchlists, or per-user persistence.
 - Trading, alerts, or notifications.
 - Mobile-first layout (desktop-first is fine; should not break on mobile but no special tuning required).
@@ -293,6 +293,7 @@ The editor chooses the news outlets; the job reads their RSS/Atom feeds and give
 | BTC 24h history | CoinGecko | **5 minutes** | Reference for change/sparkline; doesn't need to be fresh. |
 | Copper / Brent / 10Y / 30Y / Gold / USD-JPY / DXY | Yahoo (proxied) | **5 minutes**, staggered ~400ms apart | Data is 15-min delayed anyway; polling faster adds nothing. The stagger keeps the symbol fetches under the free proxies' per-IP burst threshold. |
 | Selected currency's USD rate (`CAD=X` / `INR=X`) | Yahoo (proxied) | **5 minutes**, stagger slot 8 | Only while a non-USD currency is selected; USD is the base and fetches nothing. Never more than one rate in flight. |
+| Open tile's chart (§5.9) | Yahoo (proxied), or Coinbase candles for BTC | **5 minutes** | Only while a tile is expanded: one fetch on opening or changing range, then on this cycle. Nothing while all tiles are closed. |
 | Clock display | local | **1 second** | UI only. |
 
 All polling uses `setInterval` inside `useEffect`, with proper cleanup on unmount and a `cancel` flag to prevent stale `setState` calls from late responses.
@@ -437,6 +438,35 @@ Styling follows the rest of the app: colours via `theme.ts` tokens inline; the `
 
 ---
 
+### 5.9 Tile chart (expand in place)
+
+Any tile opens into a price chart (issue #12). This is the one historical chart the dashboard has; §11 lists what it deliberately is not.
+
+**Opening.** The tile's own content is the control (`.tile-head`: `role="button"`, `aria-expanded`, Enter/Space), with a `▾` / `▴` after the freshness tag as the hint; the chart underneath is outside it, so using the chart never closes it. The open tile spans the full width of the frame, first in its section (`.tile-open`: `grid-column: 1 / -1; order: -1`), and its neighbour drops to the row below. **One tile is open at a time** — opening another closes the first — and clicking the tile again or pressing Escape closes it. Which tile is open is not persisted: the dashboard always loads compact, and the compact layout and its requests are exactly as before.
+
+**The panel** (`components/ChartPanel.tsx`). A range switch `1D · 1W · 1M · 3M · 1Y`, opening on `1M`; the last range picked persists to `localStorage("mp-chart-range")`. Opposite it, the move across the range shown — last point against first, absolute and percent, or basis points for the two yields — in the up/down colour, which the line takes too. While the pointer (or a finger) is over the chart that slot shows the point under it instead: its date and time and its price.
+
+**The chart** (`components/Chart.tsx`). Hand-drawn SVG like the sparkline: a line with a light fill, horizontal gridlines at round values with their prices on the right (whole-number ticks drop the decimals), date labels underneath (time of day on `1D`, the day up to `3M`, month and year on `1Y`; local time, like the clock), and a dashed crosshair with a dot at the hovered point. 210px tall, 170px when the tile is narrower than 600px. It measures its own width (`ResizeObserver`) so labels stay a fixed size. **Points are spaced evenly by position, not by time**, so the hours a market is shut take no room and the line has no flat overnight or weekend stretches. Geometry, ticks and labels are pure functions in `src/lib/chart.ts`, tested in `chart.test.ts`.
+
+**Always USD.** The currency picker (§5.6) does not apply to the chart: converting a year of history at today's rate would show prices that never existed. While CAD or INR is selected, the four dollar-priced tiles' panels carry a `CHART IN USD` tag beside the range switch.
+
+**Data.** Fetched only while a tile is open: once on opening or changing range, then every 5 minutes.
+
+| Range | Seven Yahoo tiles (`range` / `interval`) | Bitcoin (Coinbase bar size) |
+|---|---|---|
+| `1D` | `1d` / `5m` | 5 minutes |
+| `1W` | `5d` / `30m` | 1 hour |
+| `1M` | `1mo` / `60m` | 6 hours |
+| `3M` | `3mo` / `1d` | 1 day |
+| `1Y` | `1y` / `1d` | 1 day |
+
+- **Yahoo tiles** use the tiles' own chart endpoint through the same proxy rotation, per-attempt timeout, in-loop validation and whole-rotation retry (`fetchYahooChart`, sharing `fetchYahooOnce` with `fetchYahoo`); the worker is pinned to that endpoint and needed no change. Bars without a close are dropped, and the `^TNX` / `^TYX` percent×10 quirk (§3.5) is applied from the quote's own price (`parseYahooChart`).
+- **Bitcoin** uses Coinbase Exchange candles — `GET https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=<s>&start=<ISO>&end=<ISO>`, CORS-open, no proxy — so the chart comes from the same exchange as the tile's live price (prices differ between venues); the sparkline stays on CoinGecko (§3.3). Coinbase accepts only fixed bar sizes and returns at most 300 bars a request, so `1Y` is two requests (`candleWindows`). The candles are the exchange feed and the tile's price is Coinbase's consumer spot service; the chart's last point can differ from the tile's price by a few dollars.
+
+**Failure.** A failed refresh keeps the chart already on screen. With nothing to show, the panel reads `CHART DATA UNAVAILABLE — RETRYING EVERY 5 MINUTES`; the tile above it is unaffected either way. When the worker is unreachable the chart rides the slower public proxies like the tiles do.
+
+---
+
 ## 6. State Shape
 
 ```ts
@@ -485,6 +515,7 @@ Each tile manages its own loading/error state. A failure in one fetch must never
 | CoinGecko rate-limited (429) | BTC tile keeps showing live spot price from Coinbase but sparkline and 24h change stay stale or unavailable. |
 | Coinbase fails | BTC tile shows "fetch failed" until next successful poll. |
 | Selected currency's FX rate unavailable | The four convertible tiles fall back to displaying USD — with the `$` prefix, so nothing is mislabeled — and the footer reads `USD/CAD rate unavailable — showing USD`. Yields, DXY and USD/JPY are unaffected, as they never convert. |
+| Chart data unavailable for an open tile (§5.9) | A failed refresh keeps the chart on screen; with none, the panel reads `CHART DATA UNAVAILABLE — RETRYING EVERY 5 MINUTES`. The tile's own price, change and sparkline are unaffected. |
 | Network offline | Already-loaded tiles freeze on their last values (timestamps stop advancing); a tile still mid-first-load shows "fetch failed". No popups, no toasts. |
 | `commentary.json` missing / unparsable | The Today's read row does not render at all. Nothing else is affected. |
 | Local `commentary.json` present but behind upstream (a self-hosted checkout not pulled today) | The row shows the upstream note when it is newer, re-checking hourly. If the upstream fetch fails, the local note stands. |
@@ -542,9 +573,12 @@ market-pulse/
     │   ├── Sparkline.tsx
     │   ├── LiveDot.tsx
     │   ├── ThemeToggle.tsx
-    │   └── CurrencyPicker.tsx
+    │   ├── CurrencyPicker.tsx
+    │   ├── ChartPanel.tsx     // expanded tile: range switch, readout, chart fetching (§5.9)
+    │   └── Chart.tsx          // the hand-drawn SVG chart
     ├── lib/
-    │   ├── fetchers.ts        // fetchYahoo, fetchBTCSpot, fetchBTCHistory
+    │   ├── fetchers.ts        // fetchYahoo, fetchYahooChart, fetchBTCSpot, fetchBTCHistory, fetchCoinbaseCandles
+    │   ├── chart.ts           // chart ranges, payload parsing, geometry, labels (pure; chart.test.ts)
     │   ├── format.ts          // fmtUSD, fmtPct, fmtChg, fmtTime
     │   ├── currency.ts        // display currencies, symbols, rate keys
     │   └── theme.ts           // COLORS (var(--…) refs), fonts
@@ -592,6 +626,7 @@ The implementation is done when:
 - [ ] The 10Y yield tile shows a value between roughly 3 and 6 (i.e. as a percent, not as percent × 10).
 - [ ] Killing the network (DevTools offline) within 60 seconds causes the seven Yahoo-backed tiles (Copper, Brent, 10Y, 30Y, Gold, USD/JPY, DXY) to show "fetch failed" and BTC to follow within 8 seconds. Restoring the network restores all tiles within one polling interval.
 - [ ] Switching the currency picker to CAD or INR converts exactly the four dollar-priced tiles (BTC, Gold, Copper, Brent) and leaves the yields, DXY and USD/JPY untouched; percent changes are identical across currencies and the footer discloses the rate applied.
+- [ ] Clicking any tile expands it to the full width with a price chart; `1D · 1W · 1M · 3M · 1Y` each draw a line with a price axis and date labels; hovering shows the point's date and price; a second tile opening closes the first; Escape closes it; with no tile open the dashboard makes no chart requests and fits one viewport as before.
 - [ ] With a committed `public/data/commentary.json`, the Today's read row shows its headline, expands to the paragraphs, stats strip and AI-generated footer, and adds no height to the dashboard while collapsed; with the file removed the row is absent and the dashboard is otherwise unchanged.
 - [ ] `npm run build` produces a static bundle deployable to any static host.
 - [ ] The README explains: what it does, what's live vs delayed, the CORS-proxy caveat, and how to run it.
@@ -604,7 +639,7 @@ The implementation is done when:
 - API key configuration UI.
 - Authentication.
 - Watchlist customization.
-- Historical charts beyond the sparkline.
+- Historical charts beyond the sparkline and the tile chart of §5.9. That chart stays a single line for one instrument over a fixed set of ranges: no candlesticks, volume, indicators or drawing tools; no comparing or overlaying instruments; no nested drill-down (clicking into a month); no separate or shareable chart page; no charts for the currency picker's rates or the off-dashboard context series; no chart in a converted currency.
 - Push notifications / alerts.
 - Mobile-*first* layout (desktop-first with a responsive collapse is the approach; the two-column sections fold to a single stacked column at ≤640px via CSS — see §5.1 — but no separate mobile design is maintained).
 - OS-preference auto-theming (`prefers-color-scheme`) — the theme is explicit: light default plus a manual toggle, matching satusd.com (see §5.3).
