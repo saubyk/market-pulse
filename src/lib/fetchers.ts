@@ -145,13 +145,22 @@ export function parseYahoo(key: YahooKey, result: any): YahooQuote {
   };
 }
 
-// One pass over the proxy rotation. Validates the payload *inside* the loop
-// so a proxy that answers 200 with junk (an HTML interstitial, "Edge: Too
-// Many Requests", a paywall) falls through to the next proxy instead of
-// returning bad data or aborting the whole fetch.
-async function fetchYahooOnce(key: YahooKey): Promise<YahooQuote> {
+// The query the tiles poll with: a month of daily bars.
+const TILE_QUERY = "interval=1d&range=1mo";
+
+// One pass over the proxy rotation. Validates and parses the payload
+// *inside* the loop so a proxy that answers 200 with junk (an HTML
+// interstitial, "Edge: Too Many Requests", a paywall) falls through to the
+// next proxy instead of returning bad data or aborting the whole fetch.
+// `query` is the chart endpoint's interval/range; `parse` turns the
+// validated result into what the caller wants and may throw to reject it.
+async function fetchYahooOnce<T>(
+  key: YahooKey,
+  query: string,
+  parse: (result: any) => T,
+): Promise<T> {
   const symbol = YAHOO_SYMBOL[key];
-  const target = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1mo`;
+  const target = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?${query}`;
   const encoded = encodeURIComponent(target);
   let lastErr: unknown = new Error("no proxy attempted");
 
@@ -168,7 +177,7 @@ async function fetchYahooOnce(key: YahooKey): Promise<YahooQuote> {
         lastErr = new Error("empty/invalid result");
         continue;
       }
-      return parseYahoo(key, result);
+      return parse(result);
     } catch (e) {
       lastErr = e;
     }
@@ -176,20 +185,42 @@ async function fetchYahooOnce(key: YahooKey): Promise<YahooQuote> {
   throw lastErr;
 }
 
-export async function fetchYahoo(key: YahooKey): Promise<YahooQuote> {
-  // Two passes over the full rotation. The free proxies fail transiently
-  // (slow allorigins, momentary Yahoo edge throttling), so a second pass
-  // after a short pause clears most single-tick failures.
+// Two passes over the full rotation. The free proxies fail transiently
+// (slow allorigins, momentary Yahoo edge throttling), so a second pass
+// after a short pause clears most single-tick failures.
+async function fetchYahooWithRetry<T>(
+  key: YahooKey,
+  query: string,
+  parse: (result: any) => T,
+): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      return await fetchYahooOnce(key);
+      return await fetchYahooOnce(key, query, parse);
     } catch (e) {
       lastErr = e;
       if (attempt === 0) await delay(700);
     }
   }
   throw lastErr;
+}
+
+export function fetchYahoo(key: YahooKey): Promise<YahooQuote> {
+  return fetchYahooWithRetry(key, TILE_QUERY, (result) => parseYahoo(key, result));
+}
+
+// Bars for the expanded tile's chart (SPEC §5.9): the same endpoint,
+// rotation, timeouts and retry as the tiles, with the range and bar size
+// the chart asks for. Only called while a tile is open. `parse` is
+// parseYahooChart from chart.ts, passed in so this module stays free of
+// imports.
+export function fetchYahooChart<T>(
+  key: YahooKey,
+  range: string,
+  interval: string,
+  parse: (result: any) => T,
+): Promise<T> {
+  return fetchYahooWithRetry(key, `interval=${interval}&range=${range}`, parse);
 }
 
 export type BTCSpot = { price: number; lastUpdate: number };
@@ -217,4 +248,27 @@ export async function fetchBTCHistory(): Promise<BTCHistory> {
     previousClose: prices[0][1],
     history: prices.map((p) => p[1]),
   };
+}
+
+// Bitcoin candles for the expanded tile's chart, from Coinbase Exchange —
+// the same exchange as the tile's spot price, so the chart and the price
+// agree (SPEC §5.9). CORS-open, so no proxy. Returns the raw rows
+// ([time s, low, high, open, close, volume], newest first) for
+// parseCoinbaseCandles in chart.ts. `start`/`end` are unix ms; Coinbase
+// returns at most 300 bars per request (candleWindows splits longer spans).
+export async function fetchCoinbaseCandles(
+  granularity: number,
+  start: number,
+  end: number,
+): Promise<unknown[]> {
+  const url =
+    "https://api.exchange.coinbase.com/products/BTC-USD/candles" +
+    `?granularity=${granularity}` +
+    `&start=${new Date(start).toISOString()}` +
+    `&end=${new Date(end).toISOString()}`;
+  const res = await fetchWithTimeout(url);
+  if (!res.ok) throw new Error(`Coinbase candles HTTP ${res.status}`);
+  const rows = await res.json();
+  if (!Array.isArray(rows)) throw new Error("Coinbase candles: not a list");
+  return rows;
 }
