@@ -93,7 +93,8 @@ export function Commentary({ now }: { now: Date }) {
           {stale ? `no commentary since ${noteDate}` : note.headline}
         </span>
         <span className="read-chevron" aria-hidden="true">
-          {open ? "▴" : "▾"}
+          <span className="read-chevron-word">{open ? "Close" : "Read"}</span>
+          <span className="read-chevron-glyph">{open ? "▴" : "▾"}</span>
         </span>
       </button>
 

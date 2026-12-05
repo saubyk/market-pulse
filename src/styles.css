@@ -233,7 +233,32 @@ body {
 
 .read-chevron {
   flex: none;
-  color: var(--muted);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* The expand/collapse control (issue #10): a READ / CLOSE word beside a
+   glyph large enough to read as a control. The glyph's line-height: 0
+   takes it out of the row's height, so the bigger mark costs the
+   one-viewport budget nothing. */
+.read-chevron-word {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color 0.15s;
+}
+
+.read-chevron-glyph {
+  font-size: 17px;
+  line-height: 0;
+  color: var(--text);
+  transition: color 0.15s;
+}
+
+.read-toggle:hover .read-chevron-word,
+.read-toggle:hover .read-chevron-glyph {
+  color: var(--accent-text);
 }
 
 .read-body {
@@ -242,14 +267,15 @@ body {
 
 /* The note's prose (daily read and editor's note). A text serif, not the
    condensed Instrument Serif display face, which reads tall and cramped
-   over several paragraphs; generous leading, paragraph space and a
-   ~62ch measure keep figure-heavy sentences easy to follow. */
+   over several paragraphs; generous leading and paragraph space keep
+   figure-heavy sentences easy to follow. The text runs the full width of
+   the frame, edge to edge with the tile rows (issue #10), rather than a
+   narrow measure that left half the panel empty and the note long. */
 .read-para {
   font-family: "Source Serif 4", Georgia, serif;
   font-size: 17px;
   line-height: 1.65;
   margin: 0 0 1.1em;
-  max-width: 62ch;
 }
 
 .read-old-headline {
@@ -265,7 +291,6 @@ body {
   padding: 0;
   font-size: 11px;
   line-height: 1.6;
-  max-width: 64ch;
 }
 
 .read-sources a {
@@ -301,6 +326,10 @@ body {
 @media (max-width: 640px) {
   .read-headline {
     white-space: normal;
+  }
+  /* The headline wraps here and needs the room; the glyph alone stays. */
+  .read-chevron-word {
+    display: none;
   }
   .read-para {
     font-size: 16.5px;

@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import {
   CONTEXT_ORDER,
   MAX_ATTEMPTS,
+  MAX_PARAGRAPHS,
   MAX_WORDS,
   NAMES,
   OUTPUT_SCHEMA,
+  PICKER_KEYS,
   PROMPT_ORDER,
   SYSTEM_PROMPT,
   buildDocument,
@@ -64,16 +66,37 @@ function pack(overrides = {}) {
   };
 }
 
-test("every instrument key has a display name and exactly one prompt position", () => {
+test("every instrument key is a tile, a context series or a picker rate, and only the first two reach the model", () => {
   for (const k of INSTRUMENT_KEYS) {
-    assert.ok(NAMES[k], `no name for ${k}`);
     const inPrompt = PROMPT_ORDER.includes(k);
     const inContext = CONTEXT_ORDER.includes(k);
-    assert.ok(inPrompt !== inContext, `${k} must be in exactly one of PROMPT_ORDER / CONTEXT_ORDER`);
+    const picker = PICKER_KEYS.includes(k);
+    assert.equal(inPrompt + inContext + picker, 1, `${k} must be in exactly one of PROMPT_ORDER / CONTEXT_ORDER / PICKER_KEYS`);
+    // Whatever reaches the model has a display name; the picker rates have none.
+    assert.equal(Boolean(NAMES[k]), !picker, `name for ${k}`);
     // The context block is the off-dashboard set and nothing else.
     assert.equal(inContext, CONTEXT_KEYS.has(k), `${k} context placement`);
   }
-  assert.equal(PROMPT_ORDER.length + CONTEXT_ORDER.length, INSTRUMENT_KEYS.length);
+  assert.equal(PROMPT_ORDER.length + CONTEXT_ORDER.length + PICKER_KEYS.length, INSTRUMENT_KEYS.length);
+  // Issue #10: the currency picker has no bearing on the commentary.
+  assert.deepEqual([...PICKER_KEYS].sort(), ["cad", "inr"]);
+});
+
+test("the picker rates never reach the model, even when the pack has them", () => {
+  const p = pack();
+  p.instruments.cad = { ...p.instruments.gold, last: 1.3764 };
+  p.instruments.inr = { ...p.instruments.gold, last: 92.9 };
+  const f = promptFacts(p);
+  assert.deepEqual(Object.keys(f.instruments), ["Bitcoin", "Gold", "US 10-year Treasury yield"]);
+  assert.equal("context" in f, false);
+  const m = userMessage(p);
+  assert.doesNotMatch(m, /CAD|INR|1\.3764|92\.9/);
+  // The prompt describes eight instruments and rules both currencies out,
+  // including a position carried in from the previous note.
+  assert.match(SYSTEM_PROMPT, /dashboard of eight instruments/);
+  assert.doesNotMatch(SYSTEM_PROMPT, /ten instruments/);
+  assert.match(SYSTEM_PROMPT, /Out of scope: the Canadian dollar and the Indian rupee/);
+  assert.match(SYSTEM_PROMPT, /if your previous note did, let it drop/);
 });
 
 test("promptFacts rounds, renames, orders and drops missing instruments", () => {
@@ -214,12 +237,16 @@ test("validateOutput accepts a sane note and rejects the broken ones", () => {
   assert.ok(validateOutput({ headline: "h", body: [] }).includes("body missing"));
   assert.ok(validateOutput({ headline: "h", body: [para, ""] }).includes("empty paragraph"));
   assert.ok(validateOutput({ headline: "h", body: ["Too short."] }).some((p) => p.startsWith("body too short")));
-  const long = Array(6).fill(para);
+  // Up to MAX_PARAGRAPHS paragraphs ships; one more is rejected.
+  assert.equal(MAX_PARAGRAPHS, 4);
+  assert.deepEqual(validateOutput({ headline: "h", body: Array(MAX_PARAGRAPHS).fill(para) }), []);
+  const long = Array(MAX_PARAGRAPHS + 1).fill(para);
   assert.ok(validateOutput({ headline: "h", body: long }).includes("too many paragraphs"));
-  // Up to MAX_WORDS ships; beyond it is rejected.
+  // Up to MAX_WORDS ships; beyond it is rejected. Issue #10 set it at 300.
+  assert.equal(MAX_WORDS, 300);
   const words = (n) => Array(n).fill("word").join(" ");
-  assert.deepEqual(validateOutput({ headline: "h", body: [words(250), words(250)] }), []);
-  assert.ok(validateOutput({ headline: "h", body: [words(250), words(251)] }).includes("body too long (501 words)"));
+  assert.deepEqual(validateOutput({ headline: "h", body: [words(150), words(150)] }), []);
+  assert.ok(validateOutput({ headline: "h", body: [words(150), words(151)] }).includes("body too long (301 words)"));
 });
 
 test("buildDocument records model, trimmed text, facts and usage", () => {
@@ -393,7 +420,7 @@ test("draftNote ships a valid first draft with one call", async () => {
 
 test("draftNote sends an over-long draft back to be cut and ships the revision", async () => {
   const long = { headline: "h", body: [words(300), words(213)], sources: [] };
-  const cut = { headline: "h", body: [words(200), words(190)], sources: [] };
+  const cut = { headline: "h", body: [words(150), words(140)], sources: [] };
   const api = fakeApi([reply(long), reply(cut, { input_tokens: 200, output_tokens: 20 })]);
   const r = await draftNote(api.send, BASE, 0);
   assert.equal(r.attempts, 2);
@@ -429,4 +456,17 @@ test("draftNote does not retry a refusal or a truncation", async () => {
   const api2 = fakeApi([cut]);
   await assert.rejects(draftNote(api2.send, BASE, 0), /truncated at max_tokens/);
   assert.equal(api2.sent.length, 1);
+});
+
+test("bitcoin-topic headlines are marked for the model, and the prompt confines them to bitcoin's move", () => {
+  const news = [
+    NEWS[0],
+    { source: "CoinDesk", title: "Bitcoin falls below $42,000", link: "https://c.example/1", published: Date.UTC(2026, 11, 4, 2, 11), summary: "", topic: "bitcoin" },
+  ];
+  const m = userMessage(pack(), null, news);
+  assert.match(m, /\[1\] Outlet A · 2026-10-12 16:02 UTC\nTitle:/);
+  assert.match(m, /\[2\] CoinDesk · 2026-12-04 02:11 UTC · topic: bitcoin\nTitle: Bitcoin falls below \$42,000/);
+  assert.match(SYSTEM_PROMPT, /Items marked "topic: bitcoin"/);
+  assert.match(SYSTEM_PROMPT, /explaining bitcoin's own price move/);
+  assert.match(SYSTEM_PROMPT, /never let them displace the macro argument/);
 });

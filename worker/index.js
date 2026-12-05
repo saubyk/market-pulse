@@ -26,6 +26,9 @@ const ALLOWED_FEEDS = new Set([
   "https://electronicintifada.net/rss.xml",
   "https://thegrayzone.com/feed/",
   "https://www.mintpressnews.com/feed/",
+  "https://www.coindesk.com/arc/outboundfeeds/rss/",
+  "https://www.therage.co/feed",
+  "https://protos.com/feed/",
 ]);
 const FEED_CACHE_TTL_S = 600;
 

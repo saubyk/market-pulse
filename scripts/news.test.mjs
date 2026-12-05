@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed, parseSources, selectHeadlines } from "./news-lib.mjs";
+import { readFile } from "node:fs/promises";
+import { BITCOIN_MAX, BITCOIN_PER_SOURCE, MAX_ITEMS, parseFeed, parseSources, selectHeadlines } from "./news-lib.mjs";
 
 // Shapes taken from the real feeds: Substack (CDATA everywhere), Drupal
 // (plain text, entity-escaped), WordPress (HTML excerpt + boilerplate).
@@ -109,4 +110,69 @@ test("parseSources validates the editor's list", () => {
     () => parseSources({ sources: [{ name: "A", feed: "https://a" }, { name: "A", feed: "https://b" }] }),
     /duplicate/,
   );
+});
+
+test("parseSources accepts an optional topic and look-back window, and rejects bad ones", () => {
+  assert.deepEqual(
+    parseSources({ sources: [{ name: "C", feed: "https://c.example/rss", topic: "bitcoin", windowHours: 168 }] }),
+    [{ name: "C", feed: "https://c.example/rss", topic: "bitcoin", windowHours: 168 }],
+  );
+  const one = (extra) => ({ sources: [{ name: "C", feed: "https://c.example/rss", ...extra }] });
+  assert.throws(() => parseSources(one({ topic: "crypto" })), /unknown "topic"/);
+  assert.throws(() => parseSources(one({ windowHours: 0 })), /windowHours/);
+  assert.throws(() => parseSources(one({ windowHours: "72" })), /windowHours/);
+  assert.throws(() => parseSources(one({ windowHours: 100000 })), /windowHours/);
+});
+
+const SOURCES = [
+  { name: "A", feed: "https://a.example" },
+  { name: "Coin", feed: "https://coin.example", topic: "bitcoin" },
+  { name: "Weekly", feed: "https://weekly.example", topic: "bitcoin", windowHours: 168 },
+];
+const btc = (source, hoursAgo, title = `Bitcoin slides ${hoursAgo}`) => ({ ...item(source, hoursAgo), title });
+
+test("selectHeadlines picks bitcoin-topic items separately: only those about bitcoin, after the general ones", () => {
+  const out = selectHeadlines(
+    [
+      btc("Coin", 1),
+      btc("Coin", 2, "Solana ETF approved"), // a bitcoin outlet, but not about bitcoin
+      { ...btc("Coin", 3, "Miners capitulate"), summary: "Hashrate fell as BTC broke support." }, // summary counts
+      btc("Coin", 4, "Rabbitcoin launches"), // whole word only
+      item("A", 5),
+      btc("A", 6), // a general outlet writing about bitcoin stays general
+    ],
+    NOW,
+    { sources: SOURCES },
+  );
+  assert.deepEqual(out.map((i) => i.title), ["A 5h", "Bitcoin slides 6", "Bitcoin slides 1", "Miners capitulate"]);
+  assert.deepEqual(out.map((i) => i.topic), [undefined, undefined, "bitcoin", "bitcoin"]);
+});
+
+test("selectHeadlines caps the bitcoin items on their own, so neither group crowds out the other", () => {
+  const coin = Array.from({ length: 10 }, (_, i) => btc("Coin", i));
+  const weekly = Array.from({ length: 10 }, (_, i) => btc("Weekly", i + 0.5));
+  const general = ["A", "B", "C", "D"].flatMap((s) => Array.from({ length: 10 }, (_, i) => item(s, i + 20)));
+  const out = selectHeadlines([...coin, ...weekly, ...general], NOW, { sources: SOURCES });
+  const bitcoin = out.filter((i) => i.topic === "bitcoin");
+  // Twenty fresher bitcoin items don't cost the general outlets a single slot.
+  assert.equal(out.length - bitcoin.length, MAX_ITEMS);
+  assert.equal(bitcoin.length, BITCOIN_MAX);
+  assert.equal(bitcoin.filter((i) => i.source === "Coin").length, BITCOIN_PER_SOURCE);
+  assert.equal(bitcoin.filter((i) => i.source === "Weekly").length, BITCOIN_PER_SOURCE);
+});
+
+test("selectHeadlines applies a source's own look-back window to that source only", () => {
+  const out = selectHeadlines([btc("Weekly", 100), btc("Weekly", 200), btc("Coin", 100), item("A", 100)], NOW, { sources: SOURCES });
+  // 100h is inside Weekly's 168h window and outside everyone else's 72h.
+  assert.deepEqual(out.map((i) => `${i.source} ${i.title}`), ["Weekly Bitcoin slides 100"]);
+});
+
+test("the committed source list parses, and the worker relays every feed in it", async () => {
+  const sources = parseSources(JSON.parse(await readFile("news-sources.json", "utf8")));
+  const bitcoin = sources.filter((s) => s.topic === "bitcoin").map((s) => s.name);
+  assert.deepEqual(bitcoin, ["CoinDesk", "The Rage", "Protos"]);
+  // A feed missing from ALLOWED_FEEDS can't fall back to the worker when
+  // the outlet blocks GitHub's runners.
+  const worker = await readFile("worker/index.js", "utf8");
+  for (const s of sources) assert.ok(worker.includes(`"${s.feed}"`), `${s.name} missing from the worker's ALLOWED_FEEDS`);
 });
