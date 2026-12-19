@@ -1,127 +1,127 @@
 {
-  "date": "2026-12-17",
-  "generatedAt": 1797557376666,
+  "date": "2026-12-18",
+  "generatedAt": 1797643026617,
   "model": "claude-fable-5-2",
   "tradingDay": true,
-  "headline": "Relief rally knocks the dollar off its high, but gold still fails my line",
+  "headline": "Dollar back at its high through a Bank of Japan hike, and gold pays",
   "body": [
-    "The relief rally got bigger and the dollar finally blinked, but not by enough to move me. The dollar index fell 0.5% to 105.96, off yesterday's 52-week high. Gold rose 0.5% to $3,718, which is the dollar's fall and nothing more. It is still under my $3,750 add-back line, so the cut stands.",
-    "I said I would watch whether the dollar held if yields gave back. The opposite test came: the 10-year yield rose 8 basis points to 4.97% and the dollar slipped anyway. According to CoinDesk, the ECB hiked rates, as expected, which would narrow the yield gap from the other side. I trust the yen over the index here. USD/JPY rose 0.2% to 162.14 with Brent up 2.1%, so the dollar lost to Europe, not to the oil importer. That is a yield trade repricing, not erosion.",
-    "Stocks say growth again. The S&P 500 jumped 3.2% with yields rising, and the VIX fell to 20.4. The MOVE index of bond volatility sits at 88, mid-range, so there is no financing stress. The 30-minus-5 yield spread is 56 basis points, flat over the month: my fiscal leg holds but is not advancing. Bitcoin managed 1.1% on a day CoinDesk has the Nasdaq up 4.2%, and CoinDesk reports futures open interest near a record. That leverage has not cleared.",
-    "Book: core gold only, full exit at $3,450, adding back on a close above $3,750. I keep the dollar and 10-year hedge and avoid bitcoin, copper and the 30-year. Brent above $90 still says I am wrong on oil. Next I watch the 10-year at 5%: stocks rising through it is growth, stocks falling as it breaks is the squeeze my thesis expects."
+    "The dollar won again, on a day it had an excuse to lose. The dollar index rose 0.5% to 106.44, back at its 52-week high, and gold fell 1.2% to $3,675. Yesterday I called the dollar's slip a yield trade repricing, not erosion. That held, and the gold cut stands.",
+    "The yen is the tell. According to CoinDesk, the Bank of Japan lifted rates to a 31-year high, yet USD/JPY slipped only 0.2% to 161.78. A hike that buys so little says the yen's problem is not the Bank of Japan. Brent is up 4.1% this week and the oil importer pays, as my energy leg expects. But that leg is feeding the dollar, not hurting it.",
+    "Gold is where I am losing. It fell more than twice as far as the dollar rose, with the 10-year yield flat on the day at 4.98%. The VIX, the equity fear gauge, is 17.4, low in its year's range, so nobody was forced to sell. They chose to. Gold is down 17% over three months with the dollar up 6%: that is a crack in the erosion leg, not just bad timing. The S&P 500 rose 1.5% with yields this high, which is growth, not a squeeze. Bitcoin's 2.1% bounce rode stocks, as CoinDesk describes, and it is still down 26% over the month.",
+    "Book: core gold only, full exit at $3,450, adding back on a close above $3,750. I keep the dollar and the 10-year as hedges and avoid bitcoin, copper and the 30-year. Brent at $88.23 is near the $90 line that says I am wrong on oil. Next I watch the 10-year at 5%: stocks falling as it breaks is my squeeze, stocks rising through it is growth and more waiting."
   ],
   "editorNote": null,
   "sources": [
     {
       "source": "CoinDesk",
-      "title": "Live updates: Bitcoin reclaims $46,000 as Nasdaq rockets 4% higher",
-      "link": "https://www.coindesk.com/tech/2026/12/17/live-updates-bitcoin-reclaims-usd45-000-as-dollar-eases-and-tech-stocks-rally"
+      "title": "Live updates: Bitcoin pulls off worst levels as stocks move higher",
+      "link": "https://www.coindesk.com/tech/2026/12/18/live-updates-bitcoin-slips-to-usd44-000-as-tech-stocks-hold-most-of-thursday-s-gains"
     },
     {
       "source": "CoinDesk",
-      "title": "Nobody is leaving bitcoin futures even at bear market depths. Here's why that matters",
-      "link": "https://www.coindesk.com/markets/2026/12/17/nobody-is-leaving-bitcoin-futures-even-at-bear-market-depths-here-s-why-that-matters"
+      "title": "Bank of Japan lifts rates to 31-year high as global tightening picks up",
+      "link": "https://www.coindesk.com/markets/2026/12/18/bank-of-japan-lift-rates-to-31-year-high-as-global-tightening-continues-bitcoin-barely-budges"
     }
   ],
   "stats": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "tradingDay": true,
     "instruments": {
       "Bitcoin": {
-        "last": 45299.39,
+        "last": 46234.8,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": 507.81,
-            "pct": 1.13
+            "abs": 935.41,
+            "pct": 2.07
           },
           "week": {
-            "abs": -1599.695,
-            "pct": -3.41
+            "abs": -1463.635,
+            "pct": -3.07
           },
           "month": {
-            "abs": -19145.125,
-            "pct": -29.71
+            "abs": -16526.47,
+            "pct": -26.33
           },
           "threeMonths": {
-            "abs": -30999.115,
-            "pct": -40.63
+            "abs": -34845.725,
+            "pct": -42.98
           },
           "yearToDate": {
-            "abs": -43064.3322,
-            "pct": -48.73
+            "abs": -42128.9222,
+            "pct": -47.68
           }
         },
         "range52w": {
           "high": 96898.7607,
           "low": 43042.3858,
-          "positionInRange": 0.04
+          "positionInRange": 0.06
         },
         "volatility": {
-          "annualizedPct": 90.9,
-          "vsOwnYearMedian": 2.64,
+          "annualizedPct": 91.6,
+          "vsOwnYearMedian": 2.66,
           "regime": "choppy"
         }
       },
       "Gold": {
-        "last": 3718,
+        "last": 3675.1001,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": 18.7,
-            "pct": 0.51
+            "abs": -42.8999,
+            "pct": -1.15
           },
           "week": {
-            "abs": -27.8,
-            "pct": -0.74
+            "abs": -68.5999,
+            "pct": -1.83
           },
           "month": {
-            "abs": -74,
-            "pct": -1.95
+            "abs": -28.7,
+            "pct": -0.77
           },
           "threeMonths": {
-            "abs": -666.8999,
-            "pct": -15.21
+            "abs": -740.7998,
+            "pct": -16.78
           },
           "yearToDate": {
-            "abs": -623.1001,
-            "pct": -14.35
+            "abs": -666,
+            "pct": -15.34
           }
         },
         "range52w": {
           "high": 5318.3999,
           "low": 3533.6001,
-          "positionInRange": 0.1
+          "positionInRange": 0.08
         },
         "volatility": {
-          "annualizedPct": 23.2,
-          "vsOwnYearMedian": 0.92,
+          "annualizedPct": 23.8,
+          "vsOwnYearMedian": 0.94,
           "regime": "normal"
         }
       },
       "Copper": {
-        "last": 5.4695,
+        "last": 5.4665,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": 0.047,
-            "pct": 0.87
+            "abs": -0.003,
+            "pct": -0.05
           },
           "week": {
-            "abs": -0.0055,
-            "pct": -0.1
+            "abs": 0.0775,
+            "pct": 1.44
           },
           "month": {
-            "abs": -0.4245,
-            "pct": -7.2
+            "abs": -0.1585,
+            "pct": -2.82
           },
           "threeMonths": {
-            "abs": -1.158,
-            "pct": -17.47
+            "abs": -1.249,
+            "pct": -18.6
           },
           "yearToDate": {
-            "abs": -0.1605,
-            "pct": -2.85
+            "abs": -0.1635,
+            "pct": -2.9
           }
         },
         "range52w": {
@@ -130,70 +130,70 @@
           "positionInRange": 0.14
         },
         "volatility": {
-          "annualizedPct": 32.8,
+          "annualizedPct": 32.6,
           "vsOwnYearMedian": 1.25,
           "regime": "normal"
         }
       },
       "Brent crude": {
-        "last": 87.27,
+        "last": 88.23,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": 1.82,
-            "pct": 2.13
+            "abs": 0.96,
+            "pct": 1.1
           },
           "week": {
-            "abs": -2.91,
-            "pct": -3.23
+            "abs": 3.46,
+            "pct": 4.08
           },
           "month": {
-            "abs": -5.47,
-            "pct": -5.9
+            "abs": -0.64,
+            "pct": -0.72
           },
           "threeMonths": {
-            "abs": -16.6,
-            "pct": -15.98
+            "abs": -10.54,
+            "pct": -10.67
           },
           "yearToDate": {
-            "abs": 26.42,
-            "pct": 43.42
+            "abs": 27.38,
+            "pct": 45
           }
         },
         "range52w": {
           "high": 118.35,
-          "low": 59.68,
-          "positionInRange": 0.47
+          "low": 59.82,
+          "positionInRange": 0.49
         },
         "volatility": {
-          "annualizedPct": 40.7,
-          "vsOwnYearMedian": 0.76,
+          "annualizedPct": 40.2,
+          "vsOwnYearMedian": 0.75,
           "regime": "normal"
         }
       },
       "US 10-year Treasury yield": {
-        "last": 4.971,
+        "last": 4.979,
         "tradedToday": true,
         "change": {
           "day": {
-            "bp": 7.6,
-            "pct": 1.55
+            "bp": 0.8,
+            "pct": 0.16
           },
           "week": {
-            "bp": 4.2,
-            "pct": 0.85
+            "bp": 9.6,
+            "pct": 1.97
           },
           "month": {
-            "bp": -13.2,
-            "pct": -2.59
+            "bp": -8.7,
+            "pct": -1.72
           },
           "threeMonths": {
-            "bp": 2.4,
-            "pct": 0.49
+            "bp": -1.9,
+            "pct": -0.38
           },
           "yearToDate": {
-            "bp": 80.8,
-            "pct": 19.41
+            "bp": 81.6,
+            "pct": 19.6
           }
         },
         "range52w": {
@@ -208,34 +208,34 @@
         }
       },
       "US 30-year Treasury yield": {
-        "last": 5.364,
+        "last": 5.372,
         "tradedToday": true,
         "change": {
           "day": {
-            "bp": 6.6,
-            "pct": 1.25
+            "bp": 0.8,
+            "pct": 0.15
           },
           "week": {
-            "bp": 6.1,
-            "pct": 1.15
+            "bp": 10.5,
+            "pct": 1.99
           },
           "month": {
-            "bp": -9.4,
-            "pct": -1.72
+            "bp": -4,
+            "pct": -0.74
           },
           "threeMonths": {
-            "bp": 6.8,
-            "pct": 1.28
+            "bp": 4.1,
+            "pct": 0.77
           },
           "yearToDate": {
-            "bp": 52.4,
-            "pct": 10.83
+            "bp": 53.2,
+            "pct": 10.99
           }
         },
         "range52w": {
           "high": 5.665,
           "low": 4.633,
-          "positionInRange": 0.71
+          "positionInRange": 0.72
         },
         "volatility": {
           "annualizedPct": 15.1,
@@ -244,74 +244,74 @@
         }
       },
       "USD/JPY": {
-        "last": 162.144,
+        "last": 161.779,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": 0.351,
-            "pct": 0.22
+            "abs": -0.365,
+            "pct": -0.22
           },
           "week": {
-            "abs": 1.05,
-            "pct": 0.65
+            "abs": 0.409,
+            "pct": 0.25
           },
           "month": {
-            "abs": 2.621,
-            "pct": 1.64
+            "abs": 2.275,
+            "pct": 1.43
           },
           "threeMonths": {
-            "abs": 6.13,
-            "pct": 3.93
+            "abs": 4.924,
+            "pct": 3.14
           },
           "yearToDate": {
-            "abs": 5.731,
-            "pct": 3.66
+            "abs": 5.366,
+            "pct": 3.43
           }
         },
         "range52w": {
           "high": 163.864,
           "low": 152.453,
-          "positionInRange": 0.85
+          "positionInRange": 0.82
         },
         "volatility": {
-          "annualizedPct": 3.8,
-          "vsOwnYearMedian": 0.55,
+          "annualizedPct": 3.2,
+          "vsOwnYearMedian": 0.47,
           "regime": "calm"
         }
       },
       "US Dollar Index (DXY)": {
-        "last": 105.958,
+        "last": 106.441,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": -0.493,
-            "pct": -0.46
+            "abs": 0.483,
+            "pct": 0.46
           },
           "week": {
-            "abs": 0.288,
-            "pct": 0.27
+            "abs": 0.931,
+            "pct": 0.88
           },
           "month": {
-            "abs": 2.349,
-            "pct": 2.27
+            "abs": 2.478,
+            "pct": 2.38
           },
           "threeMonths": {
-            "abs": 5.724,
-            "pct": 5.71
+            "abs": 6.226,
+            "pct": 6.21
           },
           "yearToDate": {
-            "abs": 7.678,
-            "pct": 7.81
+            "abs": 8.161,
+            "pct": 8.3
           }
         },
         "range52w": {
           "high": 106.451,
           "low": 96.22,
-          "positionInRange": 0.95
+          "positionInRange": 1
         },
         "volatility": {
-          "annualizedPct": 5.7,
-          "vsOwnYearMedian": 1.17,
+          "annualizedPct": 5.8,
+          "vsOwnYearMedian": 1.19,
           "regime": "normal"
         }
       }
@@ -319,95 +319,95 @@
     "crossAsset": {
       "yieldCurve30yMinus10y": {
         "spreadPct": 0.393,
-        "monthAgoPct": 0.355,
-        "changeOverMonthBp": 3.8,
+        "monthAgoPct": 0.346,
+        "changeOverMonthBp": 4.7,
         "shape": "steepening"
       },
       "yieldCurve30yMinus5y": {
-        "spreadPct": 0.559,
-        "monthAgoPct": 0.558,
-        "changeOverMonthBp": 0.1,
+        "spreadPct": 0.554,
+        "monthAgoPct": 0.528,
+        "changeOverMonthBp": 2.6,
         "shape": "steepening"
       },
       "goldOuncesPerBitcoin": {
-        "now": 12.18,
-        "changeOverMonthPct": -28.31
+        "now": 12.58,
+        "changeOverMonthPct": -25.76
       },
       "copperToGoldRatioX1000": {
-        "now": 1.471,
-        "changeOverMonthPct": -5.35
+        "now": 1.487,
+        "changeOverMonthPct": -2.06
       },
       "dollarIndexOwnMove": {
-        "dayPct": -0.46,
-        "weekPct": 0.27
+        "dayPct": 0.46,
+        "weekPct": 0.88
       }
     },
     "context": {
       "S&P 500": {
-        "last": 7196.6001,
+        "last": 7301.3301,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": 222.52,
-            "pct": 3.19
+            "abs": 104.73,
+            "pct": 1.46
           },
           "week": {
-            "abs": 150.0303,
-            "pct": 2.13
+            "abs": 235.1602,
+            "pct": 3.33
           },
           "month": {
-            "abs": -143.9297,
-            "pct": -1.96
+            "abs": -22.2998,
+            "pct": -0.3
           },
           "threeMonths": {
-            "abs": -441.1597,
-            "pct": -5.78
+            "abs": -349.1699,
+            "pct": -4.56
           },
           "yearToDate": {
-            "abs": 351.1001,
-            "pct": 5.13
+            "abs": 455.8301,
+            "pct": 6.66
           }
         },
         "range52w": {
           "high": 7818.9302,
           "low": 6343.7202,
-          "positionInRange": 0.58
+          "positionInRange": 0.65
         },
         "volatility": {
-          "annualizedPct": 30.5,
-          "vsOwnYearMedian": 2.36,
+          "annualizedPct": 30,
+          "vsOwnYearMedian": 2.32,
           "regime": "choppy"
         }
       },
       "US 5-year Treasury yield": {
-        "last": 4.805,
+        "last": 4.818,
         "tradedToday": true,
         "change": {
           "day": {
-            "bp": 8,
-            "pct": 1.69
+            "bp": 1.3,
+            "pct": 0.27
           },
           "week": {
-            "bp": 3,
-            "pct": 0.63
+            "bp": 8.4,
+            "pct": 1.77
           },
           "month": {
-            "bp": -9.5,
-            "pct": -1.94
+            "bp": -6.6,
+            "pct": -1.35
           },
           "threeMonths": {
-            "bp": 0.4,
-            "pct": 0.08
+            "bp": -3.8,
+            "pct": -0.78
           },
           "yearToDate": {
-            "bp": 108.3,
-            "pct": 29.1
+            "bp": 109.6,
+            "pct": 29.45
           }
         },
         "range52w": {
           "high": 5.089,
           "low": 3.512,
-          "positionInRange": 0.82
+          "positionInRange": 0.83
         },
         "volatility": {
           "annualizedPct": 21.4,
@@ -416,82 +416,82 @@
         }
       },
       "MOVE index (Treasury-market volatility)": {
-        "last": 87.8418,
+        "last": 87.0404,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": 1.2795,
-            "pct": 1.48
+            "abs": -0.8014,
+            "pct": -0.91
           },
           "week": {
-            "abs": 1.7518,
-            "pct": 2.04
+            "abs": -0.5496,
+            "pct": -0.63
           },
           "month": {
-            "abs": -14.0356,
-            "pct": -13.78
+            "abs": -11.1131,
+            "pct": -11.32
           },
           "threeMonths": {
-            "abs": 11.6218,
-            "pct": 15.25
+            "abs": 6.4004,
+            "pct": 7.94
           },
           "yearToDate": {
-            "abs": 23.8818,
-            "pct": 37.34
+            "abs": 23.0804,
+            "pct": 36.09
           }
         },
         "range52w": {
           "high": 115.02,
           "low": 55.77,
-          "positionInRange": 0.54
+          "positionInRange": 0.53
         },
         "volatility": {
-          "annualizedPct": 64.4,
+          "annualizedPct": 64.1,
           "vsOwnYearMedian": 0.83,
           "regime": "normal"
         }
       },
       "VIX (equity-market volatility)": {
-        "last": 20.38,
+        "last": 17.39,
         "tradedToday": true,
         "change": {
           "day": {
-            "abs": -3.39,
-            "pct": -14.26
+            "abs": -2.99,
+            "pct": -14.67
           },
           "week": {
-            "abs": -5.85,
-            "pct": -22.3
+            "abs": -5.86,
+            "pct": -25.2
           },
           "month": {
-            "abs": -5.08,
-            "pct": -19.95
+            "abs": -7.17,
+            "pct": -29.19
           },
           "threeMonths": {
-            "abs": 4.94,
-            "pct": 32
+            "abs": 2.58,
+            "pct": 17.42
           },
           "yearToDate": {
-            "abs": 5.43,
-            "pct": 36.32
+            "abs": 2.44,
+            "pct": 16.32
           }
         },
         "range52w": {
           "high": 35.89,
           "low": 13.47,
-          "positionInRange": 0.31
+          "positionInRange": 0.18
         },
         "volatility": {
-          "annualizedPct": 207.8,
-          "vsOwnYearMedian": 1.7,
+          "annualizedPct": 191.3,
+          "vsOwnYearMedian": 1.57,
           "regime": "choppy"
         }
       }
     }
   },
   "usage": {
-    "inputTokens": 10289,
-    "outputTokens": 4671,
+    "inputTokens": 10212,
+    "outputTokens": 3589,
     "cacheReadTokens": 0,
     "cacheWriteTokens": 0
   }
